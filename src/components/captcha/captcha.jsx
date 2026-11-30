@@ -13,18 +13,18 @@ class Captcha extends React.Component {
 
     }
     componentDidMount () {
-        if (window.grecaptcha) {
+        if (window.grecaptcha?.enterprise) {
             this.onCaptchaLoad();
         } else {
-            // If grecaptcha doesn't exist on window, we havent loaded the captcha js yet. Load it.
+            // If grecaptcha.enterprise doesn't exist on window, we havent loaded the captcha js yet. Load it.
             // ReCaptcha calls a callback when the grecatpcha object is usable. That callback
             // needs to be global so set it on the window.
             window.grecaptchaOnLoad = this.onCaptchaLoad;
-            // Load Google ReCaptcha script.
+            // Load Google reCAPTCHA Enterprise script.
             const script = document.createElement('script');
             script.async = true;
             script.onerror = this.props.onCaptchaError;
-            script.src = `https://www.recaptcha.net/recaptcha/api.js?onload=grecaptchaOnLoad&render=explicit&hl=${window._locale}`;
+            script.src = `https://www.recaptcha.net/recaptcha/enterprise.js?onload=grecaptchaOnLoad&render=explicit&hl=${window._locale}`;
             document.body.appendChild(script);
         }
     }
@@ -36,10 +36,10 @@ class Captcha extends React.Component {
         // Let the owner of this component do some work
         // when captcha is done loading (e.g. enabling a button)
         this.props.onCaptchaLoad();
-        this.grecaptcha = window.grecaptcha;
+        this.grecaptcha = window.grecaptcha?.enterprise;
         if (!this.grecaptcha) {
             // According to the reCaptcha documentation, this callback shouldn't get
-            // called unless window.grecaptcha exists. This is just here to be extra defensive.
+            // called unless window.grecaptcha.enterprise exists. This is just here to be extra defensive.
             this.props.onCaptchaError();
             return;
         }
