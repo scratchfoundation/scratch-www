@@ -52,7 +52,7 @@ const StudioMemberTile = ({
                 <a
                     href={userUrl}
                     className="studio-member-name"
-                >{username}{scratchteam ? '*' : ''}</a>
+                >{username}{!!scratchteam && '*'}</a>
                 {isCreator &&
                     <div className="studio-member-role">
                         <FormattedMessage id="studio.hostRole" />
