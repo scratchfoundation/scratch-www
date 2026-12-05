@@ -128,11 +128,6 @@ const Footer = props => (
                             <FormattedMessage id="general.download" />
                         </a>
                     </dd>
-                    <dd>
-                        <a href="/contact-us/">
-                            <FormattedMessage id="general.contactUs" />
-                        </a>
-                    </dd>
                 </dl>
 
                 <dl>
