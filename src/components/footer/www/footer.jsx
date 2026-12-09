@@ -78,6 +78,11 @@ const Footer = props => (
                         </a>
                     </dd>
                     <dd>
+                        <a href={externalLinks.scratchFoundation.team}>
+                            <FormattedMessage id="general.scratchTeam" />
+                        </a>
+                    </dd>
+                    <dd>
                         <a href={externalLinks.scratchFoundation.careers}>
                             <FormattedMessage id="general.jobs" />
                         </a>

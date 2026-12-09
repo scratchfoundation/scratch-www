@@ -117,6 +117,7 @@ const externalLinks = /** @type {const} */ {
         shop: 'https://shop.scratchfoundation.org/',
         shopDonate: 'https://shop.scratchfoundation.org/pages/donate',
         supporters: 'https://www.scratchfoundation.org/give/supporters',
+        team: 'https://www.scratchfoundation.org/team',
         tools: 'https://www.scratchfoundation.org/tools'
     },
     // FreshDesk links should include country code en, since articles don't exist in all languages
