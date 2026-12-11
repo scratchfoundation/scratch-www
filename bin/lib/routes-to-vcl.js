@@ -114,17 +114,29 @@ const renderRewriteChain = appRoutes => {
  * VCL include, which runs after the #FASTLY recv default-backend assignment -- a
  * snippet runs before it and cannot set req.backend reliably.
  *
+ * Before anything else, runs of slashes in the path are collapsed to a single
+ * "/" in req.url itself, so every later rule -- and the backend -- sees "/foo",
+ * never "//foo". This (with the error snippet's guard for "/\foo") keeps a
+ * redirect built from the request (e.g. tip_bar) from ever producing a
+ * scheme-relative Location like "//evil.example" (an open redirect).
+ *
  * The lookup is keyed off a slash-normalized copy of the path so a single
- * slash-free table key matches both "/foo" and "/foo/" -- but the request URL
- * itself is left untouched (no trailing-slash redirect). Adding a trailing slash
+ * slash-free table key matches both "/foo" and "/foo/" -- but the trailing
+ * slash itself is left alone (no trailing-slash redirect). Adding a trailing slash
  * is left to the dynamic backend for the paths it owns; stripping one would
  * fight that and is unnecessary for the static routes, which serve either form.
  */
 const renderRecv = appRoutes => {
     const lines = [
+        '# Collapse repeated slashes in the path to one "/" before any other rule',
+        '# runs, so nothing downstream sees "//host" and no redirect built from',
+        '# req.url can become a scheme-relative (open) redirect. The query string,',
+        '# everything from the first "?", is kept as is.',
+        'set req.url = regsuball(req.url.path, "/+", "/") + regsub(req.url, "^[^?]*", "");',
+        '',
         '# Slash-normalized copy of the path, used only to look up the redirect',
-        '# table so one slash-free key matches both "/foo" and "/foo/". The request',
-        '# URL is not modified; this drives no redirect on its own.',
+        '# table so one slash-free key matches both "/foo" and "/foo/". The trailing',
+        '# slash is not stripped from the request; this drives no redirect on its own.',
         'declare local var.path STRING;',
         'declare local var.redirect STRING;',
         'set var.path = regsub(req.url.path, "(.)/+$", "\\1");',
@@ -136,9 +148,10 @@ const renderRecv = appRoutes => {
         `    error ${REDIRECT_STATUS};`,
         '}',
         '',
-        '# Legacy ?tip_bar= query redirects to the ?tutorial= equivalent.',
-        'if (req.url ~ "\\?tip_bar=") {',
-        '    set req.http.X-Redirect-Location = regsub(req.url, "tip_bar=", "tutorial=");',
+        '# Legacy ?tip_bar= query redirects to the ?tutorial= equivalent. req.url',
+        '# is already slash-collapsed above, so it is safe to reuse as the Location.',
+        'if (req.url.qs ~ "(^|&)tip_bar=") {',
+        '    set req.http.X-Redirect-Location = regsub(req.url, "([?&])tip_bar=", "\\1tutorial=");',
         `    error ${REDIRECT_STATUS};`,
         '}',
         '',
@@ -159,6 +172,11 @@ const renderRecv = appRoutes => {
 
 const renderError = () => [
     `if (obj.status == ${REDIRECT_STATUS}) {`,
+    '    # Never send a scheme-relative Location ("//host" or "/\\host"): browsers',
+    '    # treat both as a different site. Absolute https targets from the table pass.',
+    '    if (req.http.X-Redirect-Location ~ "^\\s*[/\\\\]\\s*[/\\\\]") {',
+    '        set req.http.X-Redirect-Location = "/";',
+    '    }',
     '    set obj.status = 301;',
     '    set obj.response = "Moved Permanently";',
     '    set obj.http.Location = req.http.X-Redirect-Location;',
