@@ -73,8 +73,27 @@ describe('routesToSnippets', () => {
 
     test('recv keeps the explicit tip_bar and embed redirects', () => {
         const recv = byName('app-routes-recv');
-        expect(recv).toContain('regsub(req.url, "tip_bar=", "tutorial=")');
+        expect(recv).toContain('if (req.url.qs ~ "(^|&)tip_bar=") {');
+        expect(recv).toContain('regsub(req.url, "([?&])tip_bar=", "\\1tutorial=")');
         expect(recv).toContain('"/projects/" + re.group.1 + "/embed"');
+    });
+
+    test('recv collapses repeated slashes in req.url before any redirect (open redirect)', () => {
+        // //evil.example?tip_bar=x once redirected to //evil.example?tutorial=x.
+        const recv = byName('app-routes-recv');
+        const collapse = 'set req.url = regsuball(req.url.path, "/+", "/") + regsub(req.url, "^[^?]*", "");';
+        expect(recv).toContain(collapse);
+        // It runs before the first redirect is issued.
+        expect(recv.indexOf(collapse)).toBeLessThan(recv.indexOf('X-Redirect-Location'));
+    });
+
+    test('the error snippet never emits a scheme-relative Location', () => {
+        const error = byName('app-routes-error');
+        expect(error).toContain('if (req.http.X-Redirect-Location ~ "^\\s*[/\\\\]\\s*[/\\\\]") {');
+        expect(error).toContain('set req.http.X-Redirect-Location = "/";');
+        // The guard runs before Location is set.
+        expect(error.indexOf('set req.http.X-Redirect-Location = "/";'))
+            .toBeLessThan(error.indexOf('set obj.http.Location = req.http.X-Redirect-Location;'));
     });
 
     test('recv rewrites app routes to their static html shell', () => {
