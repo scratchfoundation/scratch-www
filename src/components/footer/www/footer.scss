@@ -9,6 +9,10 @@
         flex-wrap: nowrap;
         justify-content: space-between;
 
+        @media only screen and (max-width: #{frameless.$mobileIntermediate - 1}) {
+            padding: 0 8px;
+        }
+
         dl {
             display: inline-block;
             vertical-align: top;
