@@ -27,8 +27,8 @@ const Footer = props => (
                         </a>
                     </dd>
                     <dd>
-                        <a href={externalLinks.scratchFoundation.careers}>
-                            <FormattedMessage id="general.jobs" />
+                        <a href={externalLinks.scratchFoundation.donate}>
+                            <FormattedMessage id="general.donate" />
                         </a>
                     </dd>
                     <dd>
@@ -44,6 +44,11 @@ const Footer = props => (
                 </dl>
                 <dl>
                     <dd>
+                        <a href="/community_guidelines">
+                            <FormattedMessage id="general.guidelines" />
+                        </a>
+                    </dd>
+                    <dd>
                         <a href={externalLinks.scratchHelpDesk.terms}>
                             <FormattedMessage id="general.termsOfService" />
                         </a>
@@ -54,8 +59,13 @@ const Footer = props => (
                         </a>
                     </dd>
                     <dd>
-                        <a href="/community_guidelines">
-                            <FormattedMessage id="general.guidelines" />
+                        <a href={externalLinks.scratchHelpDesk.dsa}>
+                            <FormattedMessage id="general.dsa" />
+                        </a>
+                    </dd>
+                    <dd>
+                        <a href={externalLinks.mit.accessibility}>
+                            <FormattedMessage id="general.mitAccessibility" />
                         </a>
                     </dd>
                 </dl>
@@ -75,6 +85,11 @@ const Footer = props => (
                     <dd>
                         <a href={externalLinks.scratchFoundation.supporters}>
                             <FormattedMessage id="general.donors" />
+                        </a>
+                    </dd>
+                    <dd>
+                        <a href={externalLinks.scratchFoundation.team}>
+                            <FormattedMessage id="general.scratchTeam" />
                         </a>
                     </dd>
                     <dd>
