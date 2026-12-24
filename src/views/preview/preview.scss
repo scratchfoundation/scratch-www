@@ -148,11 +148,6 @@ $stage-width: 480px;
         text-align: left;
         font-size: .8rem;
         flex-grow: 1;
-
-        @media #{frameless.$medium-and-smaller} {
-            // subtract margin and border
-            min-width: calc(100% - 2rem - 4px);
-        }
     }
 
     .validation-message {
@@ -368,6 +363,7 @@ $stage-width: 480px;
         display: inline-block;
         position: relative;
         width: $player-width;
+        max-width: 100%;
         z-index: 1;
 
         $alert-bg: rgba(255, 255, 255, .85);
