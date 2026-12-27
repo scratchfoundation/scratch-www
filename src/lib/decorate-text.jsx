@@ -52,7 +52,7 @@ module.exports = (text, opts) => {
     */
     if (opts.scratchLinks) {
         // eslint-disable-next-line max-len
-        const linkRegexp = /((?:^|\s)https?:\/\/(?:[\w-]+\.)*(?:scratch\.mit\.edu|scratch-wiki\.info)(?:\/(?:\S*[\w:/#[\]@$&'()*+=])?)?(?![^?!,:;\w\s]\S))/g;
+        const linkRegexp = /((?:^|\s)https?:\/\/(?:[\w-]+\.)*(?:scratch\.mit\.edu|scratch-wiki\.info|mitscratch\.freshdesk\.com)(?:\/(?:\S*[\w:/#[\]@$&'()*+=])?)?(?![^?!,:;\w\s]\S))/g;
         replacedText = reactStringReplace(replacedText, linkRegexp, (match, i) => (
             <a
                 href={match}
